@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOS Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>TOS Assistant</h1>
+        <p class="subtitle">Kies of plak een Terms of Service, zoek op betekenis en bekijk de gematchte passages direct in de tekst.</p>
+      </div>
+      <span id="tos-status" class="status-pill">TOS wordt geladen…</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TOS kiezen of plakken -->
+    <section class="card tos-bron-balk">
+      <div class="bron-rij">
+        <label for="tos-bestand"><strong>Kies een TOS:</strong></label>
+        <select id="tos-bestand"></select>
+        <button type="button" id="toggle-plak" class="secondary">Of plak eigen TOS</button>
+      </div>
+
+      <form id="plak-form" class="plak-paneel verborgen">
+        <input type="text" id="plak-naam" placeholder="Naam van deze TOS (optioneel, bv. Spotify TOS)">
+        <textarea id="plak-tekst" rows="6" placeholder="Plak hier de volledige Terms of Service tekst…"></textarea>
+        <div class="plak-acties">
+          <button type="submit" id="plak-laden">Laad geplakte TOS</button>
+          <button type="button" id="plak-annuleer" class="secondary">Annuleer</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TOS Overzicht & korte samenvatting -->
+    <section id="overzicht-paneel" class="card overzicht-paneel">
+      <div class="paneel-kop">
+        <div class="overzicht-titelgroep">
+          <h2>TOS Overzicht</h2>
+          <span id="overzicht-site" class="site-badge verborgen"></span>
+        </div>
+        <div class="overzicht-acties">
+          <button type="button" id="genereer-overzicht" class="klein">Maak samenvatting</button>
+          <button type="button" id="toggle-json-invoer" class="secondary klein">JSON invoeren</button>
+          <button type="button" id="toggle-json-weergave" class="secondary klein verborgen">Bekijk JSON</button>
+        </div>
+      </div>
+
+      <p id="overzicht-status" class="overzicht-status">Overzicht wordt voorbereid…</p>
+
+      <form id="json-invoer-form" class="plak-paneel verborgen">
+        <textarea id="json-invoer-tekst" rows="7" placeholder='{"site": "example.com", "data_collected": ["email", "location"], "shared_with_third_parties": true, "can_delete_account": false, "risky_clauses": [{"clause": "...", "why": "..."}], "short_summary": "..."}'></textarea>
+        <div class="plak-acties">
+          <button type="submit" id="json-invoer-laden" class="klein">Toon overzicht</button>
+          <button type="button" id="json-invoer-voorbeeld" class="secondary klein">Vul voorbeeld</button>
+          <button type="button" id="json-invoer-annuleer" class="secondary klein">Annuleer</button>
+        </div>
+      </form>
+
+      <div id="overzicht-inhoud" class="overzicht-inhoud verborgen">
+        <div class="overzicht-samenvatting-box">
+          <h3>Korte samenvatting</h3>
+          <p id="overzicht-samenvatting"></p>
+        </div>
+
+        <div class="overzicht-kenmerken">
+          <div class="kenmerk-kaart">
+            <span class="kenmerk-label">Gedeeld met derden</span>
+            <span id="overzicht-derden" class="kenmerk-badge"></span>
+          </div>
+          <div class="kenmerk-kaart">
+            <span class="kenmerk-label">Account verwijderbaar</span>
+            <span id="overzicht-verwijderen" class="kenmerk-badge"></span>
+          </div>
+          <div class="kenmerk-kaart kenmerk-breed">
+            <span class="kenmerk-label">Verzamelde gegevens</span>
+            <div id="overzicht-gegevens" class="gegevens-lijst"></div>
+          </div>
+        </div>
+
+        <div class="overzicht-risicos">
+          <h3>Risicovolle clausules</h3>
+          <div id="overzicht-clausules" class="clausules-lijst"></div>
+        </div>
+      </div>
+
+      <pre id="overzicht-json" class="overzicht-json verborgen"></pre>
+    </section>
+
+    <!-- Geavanceerd zoeken -->
+    <section class="card zoek-balk">
+      <form id="zoek-form" class="zoek-rij">
+        <input type="search" id="zoek-input" required placeholder="Geavanceerd zoeken in de TOS (bv. minimum age, cancel subscription, liability)…">
+        <select id="voorbeeld-vragen" aria-label="Voorbeeldzoekopdracht">
+          <option value="">Voorbeeld kiezen…</option>
+        </select>
+        <button type="submit" id="zoek-knop">Zoeken</button>
+        <button type="button" id="wis-knop" class="secondary">Wis</button>
+      </form>
+      <div id="zoek-samenvatting" class="zoek-samenvatting verborgen"></div>
+    </section>
+
+    <!-- Split layout: TOS-document links + Chatvenster rechts -->
+    <div class="werkruimte">
+      <section class="card document-paneel">
+        <div class="paneel-kop">
+          <h2 id="document-titel">Terms of Service</h2>
+          <div id="match-navigatie" class="match-navigatie verborgen">
+            <button type="button" id="vorige-match" class="secondary klein">← Vorige</button>
+            <span id="match-teller"></span>
+            <button type="button" id="volgende-match" class="secondary klein">Volgende →</button>
+          </div>
+        </div>
+        <div id="tos-viewer" class="tos-viewer">TOS wordt geladen…</div>
+      </section>
+
+      <aside class="zijbalk">
+        <!-- Chatvenster (nog zonder functies) -->
+        <section class="card chat-paneel">
+          <div class="paneel-kop">
+            <h2>Vragenchat</h2>
+            <span class="badge-binnenkort">Binnenkort</span>
+          </div>
+          <div class="chat-berichten">
+            <div class="chat-bubbel bot">
+              Hallo! Zodra het chatmodel (stap 3) gekoppeld is, kun je hier rechtstreeks vragen stellen over de gekozen Terms of Service.
+            </div>
+            <div class="chat-bubbel gebruiker voorbeeld-bubbel">
+              Mag ik YouTube gebruiken als ik jonger ben dan 18?
+            </div>
+            <div class="chat-bubbel bot gedimd">
+              Chatfunctie is nog niet actief — gebruik voorlopig de zoekbalk bovenaan om relevante passages te markeren.
+            </div>
+          </div>
+          <form class="chat-invoer" onsubmit="return false;">
+            <input type="text" disabled placeholder="Stel een vraag over de TOS (nog niet actief)…">
+            <button type="button" disabled title="Chatfunctie volgt later">Verstuur</button>
+          </form>
+        </section>
+
+        <!-- Gevonden passages om snel naar te springen -->
+        <section id="matches-paneel" class="card matches-paneel verborgen">
+          <div class="paneel-kop">
+            <h3>Gevonden passages</h3>
+          </div>
+          <div id="matches-lijst" class="matches-lijst"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -36,23 +36,50 @@ De gebruiker geeft een TOS (nu: `project_len/data/youtube_tos.txt`) en kan:
 
 ```
 project_len/
-  main.py            # indexeren: splitsen, embeddings, document store
-  main2.py           # QA-pipeline: embedder, retriever, extractive reader
-  main3.py           # command-line vraag-antwoordlus
-  model.py           # (nog leeg) modellen / LLM met structured output
-  document_store.py  # (nog leeg) opslag
+  document_store.py  # indexeren: TOS inladen, splitsen, embeddings, document store
+  zoeken.py          # stap 1: relevante passages zoeken (embeddings)
+  lezen.py           # stap 2: exacte antwoord + citaat zoeken (extractive QA)
+  antwoord.py        # stap 3: LLM met structured output (nog te kiezen)
+  cli.py             # command-line vraag-antwoordlus
+  api.py             # FastAPI-server (/analyse, /voorbeelden, /resultaten, /tos-info)
+  hulp.py            # voorbeelden.csv, probeer(), evalueer(), altijd_vers()
+  opslag.py          # SQLite-opslag (app.db) voor bewaarde vragen en antwoorden
+  voorbeelden.csv    # voorbeeldvragen voor de UI en evaluatie
+  web/               # eenvoudige HTML/CSS/JS-webpagina
   data/youtube_tos.txt
+```
+
+## Gebruik
+
+Vanuit de map `project_len`:
+
+**Webinterface starten:**
+```bash
+uv run fastapi dev api.py
+```
+Open daarna <http://127.0.0.1:8000>.
+
+**Losse stappen proberen en evalueren:**
+```bash
+uv run zoeken.py
+uv run lezen.py
+uv run antwoord.py
+```
+
+**Command-line Q&A:**
+```bash
+uv run cli.py
 ```
 
 ## Status
 
-- [x] Embedding model + opsplitsen en indexeren
-- [x] Task-specific model (extractive reader) + QA via command line
-- [ ] LLM met structured output (antwoord en samenvatting)
+- [x] Embedding model + opsplitsen en indexeren (`document_store.py`, `zoeken.py`)
+- [x] Task-specific model (extractive reader) + QA via command line (`lezen.py`, `cli.py`)
+- [x] Webpagina + Python-API + opslag (`api.py`, `web/`, `opslag.py`)
+- [ ] LLM met structured output (antwoord en samenvatting in `antwoord.py`)
 - [ ] Splitsen per sectie in plaats van per 150 woorden
-- [ ] Webpagina + Python-API
 - [ ] Optioneel: agent die de TOS van een site zoekt
 
 ## Technologie
 
-Python, Haystack, sentence-transformers, Hugging Face Transformers, uv.
+Python, Haystack, sentence-transformers, Hugging Face Transformers, FastAPI, SQLite, uv.
